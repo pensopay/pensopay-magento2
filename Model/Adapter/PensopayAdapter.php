@@ -245,7 +245,9 @@ class PensopayAdapter
                     $paymentData['methods'][] = 'paypal';
                     break;
                 case KlarnaConfigProvider::CODE:
-                    $paymentData['methods'][] = 'klarna';
+                    $paymentData['methods'][] = $this->_pensoHelper->resolveKlarnaApiMethod(
+                        $this->_pensoHelper->getAccountMethodsCache($order->getStoreId())
+                    );
                     break;
                 case StripePaycoConfigProvider::CODE:
                     $paymentData['methods'][] = 'stripe_payco';

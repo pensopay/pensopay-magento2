@@ -77,7 +77,7 @@ class Data extends AbstractHelper
         StripeIdealConfigProvider::CODE      => ['stripe_ideal'],
         VippsPspConfigProvider::CODE         => ['vippspsp'],
         PaypalConfigProvider::CODE           => ['paypal'],
-        KlarnaConfigProvider::CODE           => ['klarna'],
+        KlarnaConfigProvider::CODE           => ['klarna', 'stripe_klarna'],
         StripePaycoConfigProvider::CODE      => ['stripe_payco'],
         StripeKakaoPayConfigProvider::CODE   => ['stripe_kakaopay'],
         StripeNaverPayConfigProvider::CODE   => ['stripe_naverpay'],
@@ -88,6 +88,56 @@ class Data extends AbstractHelper
         StripeBlikConfigProvider::CODE       => ['stripe_blik'],
         StripeSepaConfigProvider::CODE       => ['stripe_sepa'],
         StripeMbwayConfigProvider::CODE      => ['stripe_mbway'],
+    ];
+
+    /**
+     * Direct Klarna markets: billing country => required currency.
+     * Direct Klarna only accepts each country's local currency.
+     *
+     * @see https://docs.klarna.com/payments/web-payments/before-you-start/data-requirements/puchase-countries-currencies-locales/
+     */
+    const KLARNA_DIRECT_MARKETS = [
+        'AU' => 'AUD',
+        'AT' => 'EUR',
+        'BE' => 'EUR',
+        'CA' => 'CAD',
+        'CZ' => 'CZK',
+        'DK' => 'DKK',
+        'FI' => 'EUR',
+        'FR' => 'EUR',
+        'DE' => 'EUR',
+        'GR' => 'EUR',
+        'HU' => 'HUF',
+        'IE' => 'EUR',
+        'IT' => 'EUR',
+        'MX' => 'MXN',
+        'NL' => 'EUR',
+        'NZ' => 'NZD',
+        'NO' => 'NOK',
+        'PL' => 'PLN',
+        'PT' => 'EUR',
+        'RO' => 'RON',
+        'SK' => 'EUR',
+        'ES' => 'EUR',
+        'SE' => 'SEK',
+        'CH' => 'CHF',
+        'GB' => 'GBP',
+        'US' => 'USD',
+    ];
+
+    /**
+     * Klarna via Stripe: supported store currencies.
+     */
+    const KLARNA_STRIPE_CURRENCIES = [
+        'AUD', 'CAD', 'CHF', 'CZK', 'DKK', 'EUR', 'GBP', 'NOK', 'NZD', 'PLN', 'RON', 'SEK', 'USD',
+    ];
+
+    /**
+     * Klarna via Stripe: supported billing countries.
+     */
+    const KLARNA_STRIPE_COUNTRIES = [
+        'AU', 'AT', 'BE', 'CA', 'CZ', 'DK', 'FI', 'FR', 'GR', 'DE', 'IE', 'IT',
+        'NL', 'NZ', 'NO', 'PL', 'PT', 'RO', 'ES', 'SE', 'CH', 'GB', 'US',
     ];
 
     const TESTMODE_XML_PATH = 'payment/pensopay_gateway/testmode';
@@ -279,6 +329,41 @@ class Data extends AbstractHelper
         }
         $decoded = json_decode($raw, true);
         return is_array($decoded) ? $decoded : null;
+    }
+
+    /**
+     * Picks which pensopay API method the combined Klarna method sends.
+     * Direct Klarna (the merchant's own agreement) takes precedence over Klarna via Stripe.
+     * With no cache yet, or no direct Klarna on the account, it falls back to the legacy
+     * Stripe routing so existing merchants are unaffected.
+     */
+    public static function resolveKlarnaApiMethod(?array $accountMethods): string
+    {
+        if (is_array($accountMethods) && in_array('klarna', $accountMethods, true)) {
+            return 'klarna';
+        }
+        return 'stripe_klarna';
+    }
+
+    /**
+     * Whether the given Klarna integration accepts this quote currency and billing country.
+     *
+     * @param string $method   'klarna' (direct) or 'stripe_klarna'.
+     * @param string $currency ISO 4217 quote currency.
+     * @param string $country  ISO 3166-1 alpha-2 billing country.
+     */
+    public static function isKlarnaMarketSupported(string $method, string $currency, string $country): bool
+    {
+        $currency = strtoupper($currency);
+        $country = strtoupper($country);
+
+        if ($method === 'klarna') {
+            return isset(self::KLARNA_DIRECT_MARKETS[$country])
+                && self::KLARNA_DIRECT_MARKETS[$country] === $currency;
+        }
+
+        return in_array($currency, self::KLARNA_STRIPE_CURRENCIES, true)
+            && in_array($country, self::KLARNA_STRIPE_COUNTRIES, true);
     }
 
     /**

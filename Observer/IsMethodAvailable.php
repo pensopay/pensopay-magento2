@@ -6,6 +6,7 @@ use hisorange\BrowserDetect\Parser as Browser;
 use Magento\Framework\Event\Observer;
 use Magento\Framework\Event\ObserverInterface;
 use Pensopay\Gateway\Helper\Data as PensopayHelperData;
+use Pensopay\Gateway\Model\Ui\Method\KlarnaConfigProvider;
 use Pensopay\Gateway\Model\Ui\Method\StripeIdealConfigProvider;
 use Pensopay\Gateway\Model\Ui\Method\StripeKlarnaConfigProvider;
 use Pensopay\Gateway\Model\Ui\Method\GooglePayConfigProvider;
@@ -40,10 +41,21 @@ class IsMethodAvailable implements ObserverInterface
                 }
                 break;
             case StripeKlarnaConfigProvider::CODE:
-                if (!in_array($quote->getCurrency()->getQuoteCurrencyCode(),
-                    ['AUD', 'CAD', 'CHF', 'CZK', 'DKK', 'EUR', 'GBP', 'NOK', 'NZD', 'PLN', 'RON', 'SEK', 'USD'],
-                    true
-                )) {
+                // Legacy method: Klarna via Stripe is now served by KlarnaConfigProvider::CODE.
+                // Kept only so existing orders can still be captured/refunded/cancelled.
+                $result->setData('is_available', false);
+                return;
+            case KlarnaConfigProvider::CODE:
+                if ($quote === null) {
+                    break;
+                }
+                $klarnaMethod = PensopayHelperData::resolveKlarnaApiMethod(
+                    $this->pensoHelper->getAccountMethodsCache($quote->getStoreId())
+                );
+                $currency = (string)$quote->getCurrency()->getQuoteCurrencyCode();
+                $billingAddress = $quote->getBillingAddress();
+                $country = $billingAddress ? (string)$billingAddress->getCountryId() : '';
+                if (!PensopayHelperData::isKlarnaMarketSupported($klarnaMethod, $currency, $country)) {
                     $result->setData('is_available', false);
                     return;
                 }
