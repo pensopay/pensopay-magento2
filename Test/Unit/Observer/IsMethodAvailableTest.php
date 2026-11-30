@@ -6,9 +6,9 @@ use Magento\Framework\DataObject;
 use Magento\Framework\Event;
 use Magento\Framework\Event\Observer;
 use Magento\Payment\Model\MethodInterface;
+use Magento\Quote\Api\Data\AddressInterface;
 use Magento\Quote\Api\Data\CurrencyInterface;
 use Magento\Quote\Model\Quote;
-use Magento\Quote\Model\Quote\Address;
 use Pensopay\Gateway\Helper\Data as PensopayHelperData;
 use Pensopay\Gateway\Model\Ui\Method\KlarnaConfigProvider;
 use Pensopay\Gateway\Model\Ui\Method\StripeKlarnaConfigProvider;
@@ -68,7 +68,9 @@ class IsMethodAvailableTest extends TestCase
         $quoteCurrency = $this->createMock(CurrencyInterface::class);
         $quoteCurrency->method('getQuoteCurrencyCode')->willReturn($currency);
 
-        $billing = $this->createMock(Address::class);
+        // Mock the interface, not Quote\Address: the concrete class pulls in module-customer, whose
+        // version CI does not pin and which can need framework interfaces newer than the matrix entry.
+        $billing = $this->createMock(AddressInterface::class);
         $billing->method('getCountryId')->willReturn($country);
 
         $quote = $this->createMock(Quote::class);
