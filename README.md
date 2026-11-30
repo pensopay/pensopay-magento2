@@ -29,8 +29,9 @@ php bin/magento setup:di:compile
 
 ### Klarna
 One setting, **pensopay Klarna**, covers both direct Klarna and Klarna via Stripe, the same way Swish covers Swish and Swish via Stripe.
-The integration is chosen from the payment methods enabled on your pensopay account (saving the payment configuration refreshes them):
-direct Klarna is used when it is enabled, otherwise Klarna via Stripe. Klarna is only offered for markets the chosen integration supports;
+The integration is chosen from the payment methods enabled on your pensopay account (saving the payment configuration refreshes them,
+and they are fetched automatically if they haven't been yet): direct Klarna is used when it is enabled, Klarna via Stripe when only that is enabled.
+If the methods can't be fetched, direct Klarna is used. Klarna is only offered for markets the chosen integration supports;
 direct Klarna requires the billing country's local currency.
 
 When upgrading, existing "pensopay Klarna" (Stripe) settings are moved to the combined method automatically.

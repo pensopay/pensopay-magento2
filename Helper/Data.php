@@ -334,15 +334,17 @@ class Data extends AbstractHelper
     /**
      * Picks which pensopay API method the combined Klarna method sends.
      * Direct Klarna (the merchant's own agreement) takes precedence over Klarna via Stripe.
-     * With no cache yet, or no direct Klarna on the account, it falls back to the legacy
-     * Stripe routing so existing merchants are unaffected.
+     * When the account methods are unknown, or include neither, it sends direct Klarna, as before ENG-3732.
      */
     public static function resolveKlarnaApiMethod(?array $accountMethods): string
     {
-        if (is_array($accountMethods) && in_array('klarna', $accountMethods, true)) {
-            return 'klarna';
+        if (is_array($accountMethods)
+            && !in_array('klarna', $accountMethods, true)
+            && in_array('stripe_klarna', $accountMethods, true)
+        ) {
+            return 'stripe_klarna';
         }
-        return 'stripe_klarna';
+        return 'klarna';
     }
 
     /**

@@ -14,12 +14,12 @@ class KlarnaRoutingTest extends TestCase
     public static function accountMethodsProvider(): array
     {
         return [
-            'no cached account methods' => [null, 'stripe_klarna'],
+            'account methods unknown'   => [null, 'klarna'],
             'only Klarna via Stripe'    => [['card', 'stripe_klarna'], 'stripe_klarna'],
             'only direct Klarna'        => [['card', 'klarna'], 'klarna'],
             'both, direct wins'         => [['stripe_klarna', 'klarna'], 'klarna'],
-            'neither'                   => [['card', 'mobilepay'], 'stripe_klarna'],
-            'empty account'             => [[], 'stripe_klarna'],
+            'neither'                   => [['card', 'mobilepay'], 'klarna'],
+            'empty account'             => [[], 'klarna'],
         ];
     }
 

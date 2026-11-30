@@ -10,6 +10,7 @@ use Magento\Quote\Api\Data\AddressInterface;
 use Magento\Quote\Api\Data\CurrencyInterface;
 use Magento\Quote\Model\Quote;
 use Pensopay\Gateway\Helper\Data as PensopayHelperData;
+use Pensopay\Gateway\Model\AccountMethods;
 use Pensopay\Gateway\Model\Ui\Method\KlarnaConfigProvider;
 use Pensopay\Gateway\Model\Ui\Method\StripeKlarnaConfigProvider;
 use Pensopay\Gateway\Observer\IsMethodAvailable;
@@ -18,20 +19,20 @@ use PHPUnit\Framework\TestCase;
 
 class IsMethodAvailableTest extends TestCase
 {
-    /** @var PensopayHelperData|MockObject */
-    private $helper;
+    /** @var AccountMethods|MockObject */
+    private $accountMethods;
 
     private IsMethodAvailable $observer;
 
     protected function setUp(): void
     {
-        $this->helper = $this->createMock(PensopayHelperData::class);
-        $this->observer = new IsMethodAvailable($this->helper);
+        $this->accountMethods = $this->createMock(AccountMethods::class);
+        $this->observer = new IsMethodAvailable($this->accountMethods);
     }
 
     public function testLegacyStripeKlarnaIsNeverAvailable(): void
     {
-        $this->helper->method('getAccountMethodsCache')->willReturn(['stripe_klarna']);
+        $this->stubAccountMethods(['stripe_klarna']);
 
         self::assertFalse($this->isAvailable(StripeKlarnaConfigProvider::CODE, 'EUR', 'DE'));
     }
@@ -46,7 +47,8 @@ class IsMethodAvailableTest extends TestCase
             'direct, HU/HUF'               => [['klarna', 'stripe_klarna'], 'HUF', 'HU', true],
             'direct, no billing country'   => [['klarna'], 'SEK', null, false],
             'neither integration on account' => [['card', 'mobilepay'], 'EUR', 'DE', false],
-            'no cache yet falls back to stripe' => [null, 'EUR', 'DE', true],
+            'methods unknown falls back to direct, DE/EUR' => [null, 'EUR', 'DE', true],
+            'methods unknown falls back to direct, SE with DKK' => [null, 'DKK', 'SE', false],
         ];
     }
 
@@ -55,9 +57,16 @@ class IsMethodAvailableTest extends TestCase
      */
     public function testKlarnaAvailability(?array $cache, string $currency, ?string $country, bool $expected): void
     {
-        $this->helper->method('getAccountMethodsCache')->willReturn($cache);
+        $this->stubAccountMethods($cache);
 
         self::assertSame($expected, $this->isAvailable(KlarnaConfigProvider::CODE, $currency, $country));
+    }
+
+    private function stubAccountMethods(?array $methods): void
+    {
+        $this->accountMethods->method('get')->willReturn($methods);
+        $this->accountMethods->method('getKlarnaApiMethod')
+            ->willReturn(PensopayHelperData::resolveKlarnaApiMethod($methods));
     }
 
     private function isAvailable(string $code, string $currency, ?string $country): bool

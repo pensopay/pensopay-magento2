@@ -6,6 +6,7 @@ use hisorange\BrowserDetect\Parser as Browser;
 use Magento\Framework\Event\Observer;
 use Magento\Framework\Event\ObserverInterface;
 use Pensopay\Gateway\Helper\Data as PensopayHelperData;
+use Pensopay\Gateway\Model\AccountMethods;
 use Pensopay\Gateway\Model\Ui\Method\KlarnaConfigProvider;
 use Pensopay\Gateway\Model\Ui\Method\StripeIdealConfigProvider;
 use Pensopay\Gateway\Model\Ui\Method\StripeKlarnaConfigProvider;
@@ -17,7 +18,7 @@ use Pensopay\Gateway\Model\Ui\Method\GooglePayConfigProvider;
 class IsMethodAvailable implements ObserverInterface
 {
     public function __construct(
-        private PensopayHelperData $pensoHelper
+        private AccountMethods $accountMethods
     ) {
     }
 
@@ -49,9 +50,7 @@ class IsMethodAvailable implements ObserverInterface
                 if ($quote === null) {
                     break;
                 }
-                $klarnaMethod = PensopayHelperData::resolveKlarnaApiMethod(
-                    $this->pensoHelper->getAccountMethodsCache($quote->getStoreId())
-                );
+                $klarnaMethod = $this->accountMethods->getKlarnaApiMethod($quote->getStoreId());
                 $currency = (string)$quote->getCurrency()->getQuoteCurrencyCode();
                 $billingAddress = $quote->getBillingAddress();
                 $country = $billingAddress ? (string)$billingAddress->getCountryId() : '';
@@ -69,7 +68,7 @@ class IsMethodAvailable implements ObserverInterface
         }
 
         if (isset(PensopayHelperData::ACCOUNT_METHOD_API_IDS[$code])) {
-            $cache = $this->pensoHelper->getAccountMethodsCache($quote->getStoreId());
+            $cache = $this->accountMethods->get($quote->getStoreId());
             if (is_array($cache)) {
                 $apiIds = PensopayHelperData::ACCOUNT_METHOD_API_IDS[$code];
                 $found = false;

@@ -1231,4 +1231,12 @@
             <argument name="logger" xsi:type="object">Pensopay\Gateway\Model\VirtualLogger</argument>
         </arguments>
     </type>
+    <!-- The adapter depends on AccountMethods too; the proxy breaks the cycle and keeps checkout from
+         building the adapter unless a fetch is actually needed. -->
+    <type name="Pensopay\Gateway\Model\AccountMethods">
+        <arguments>
+            <argument name="adapter" xsi:type="object">Pensopay\Gateway\Model\Adapter\PensopayAdapter\Proxy</argument>
+            <argument name="logger" xsi:type="object">Pensopay\Gateway\Model\VirtualLogger</argument>
+        </arguments>
+    </type>
 </config>

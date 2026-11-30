@@ -23,6 +23,7 @@ use Pensopay\Client\Model\PaymentCreatePaymentRequest;
 use Pensopay\Client\Model\PaymentRefundPaymentRequest;
 use Pensopay\Gateway\Helper\Checkout as PensopayHelperCheckout;
 use Pensopay\Gateway\Helper\Data as PensopayHelperData;
+use Pensopay\Gateway\Model\AccountMethods;
 use Pensopay\Gateway\Model\Payment;
 use Pensopay\Gateway\Model\PaymentFactory;
 use Pensopay\Gateway\Model\Ui\Method\AnydayConfigProvider;
@@ -78,6 +79,8 @@ class PensopayAdapter
 
     protected EventManager $_eventManager;
 
+    protected AccountMethods $accountMethods;
+
 
     public function __construct(
         LoggerInterface          $logger,
@@ -91,7 +94,8 @@ class PensopayAdapter
         StoreManagerInterface    $storeManager,
         PensopayHelperData       $pensoHelper,
         EncryptorInterface       $encryptor,
-        EventManager             $eventManager
+        EventManager             $eventManager,
+        AccountMethods           $accountMethods
     )
     {
         $this->logger = $logger;
@@ -106,6 +110,7 @@ class PensopayAdapter
         $this->_pensoHelper = $pensoHelper;
         $this->_encryptor = $encryptor;
         $this->_eventManager = $eventManager;
+        $this->accountMethods = $accountMethods;
 
         $this->_client = new PaymentsApi(new Client(), $this->getClientConfiguration(null));
     }
@@ -227,7 +232,7 @@ class PensopayAdapter
                     $paymentData['methods'][] = 'googlepay';
                     break;
                 case SwishConfigProvider::CODE:
-                    $accountMethods = $this->_pensoHelper->getAccountMethodsCache($order->getStoreId());
+                    $accountMethods = $this->accountMethods->get($order->getStoreId());
                     $paymentData['methods'][] = (is_array($accountMethods) && in_array('stripe_swish', $accountMethods, true))
                         ? 'stripe_swish'
                         : 'swish';
@@ -245,9 +250,7 @@ class PensopayAdapter
                     $paymentData['methods'][] = 'paypal';
                     break;
                 case KlarnaConfigProvider::CODE:
-                    $paymentData['methods'][] = $this->_pensoHelper->resolveKlarnaApiMethod(
-                        $this->_pensoHelper->getAccountMethodsCache($order->getStoreId())
-                    );
+                    $paymentData['methods'][] = $this->accountMethods->getKlarnaApiMethod($order->getStoreId());
                     break;
                 case StripePaycoConfigProvider::CODE:
                     $paymentData['methods'][] = 'stripe_payco';
