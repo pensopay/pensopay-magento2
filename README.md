@@ -3,7 +3,7 @@
 Important: This plugin supports pensopay v2 payments via app.pensopay.com. If you are not sure it’s the right one, please reach out to us before proceeding.
 
 With pensopay payments v2 you are able to integrate pensopay v2 gateway on your Magento 2 Store.
-In moments you will be able to receive payments via credit card, MobilePay, Apple Pay, Viabill, Anyday, Swish.
+In moments you will be able to receive payments via credit card, MobilePay, Apple Pay, Google Pay, Klarna, Viabill, Anyday, Swish.
 
 Tested in Magento 2.4.4 - 2.4.9
 
@@ -26,6 +26,14 @@ php bin/magento setup:di:compile
 ``` 
 
 **Please note that FTP installation will not work as this module has requirements that will be auto installed when using composer**
+
+### Klarna
+One setting, **pensopay Klarna**, covers both direct Klarna and Klarna via Stripe, the same way Swish covers Swish and Swish via Stripe.
+The integration is chosen from the payment methods enabled on your pensopay account (saving the payment configuration refreshes them):
+direct Klarna is used when it is enabled, otherwise Klarna via Stripe. Klarna is only offered for markets the chosen integration supports;
+direct Klarna requires the billing country's local currency.
+
+When upgrading, existing "pensopay Klarna" (Stripe) settings are moved to the combined method automatically.
 
 ### Running unit tests
 Unit tests live in `Test/Unit` and run with Magento's PHPUnit setup from the root of a Magento install:

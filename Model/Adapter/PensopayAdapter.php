@@ -470,10 +470,13 @@ class PensopayAdapter
     public function fetchAccountMethods(?int $storeId = null): ?array
     {
         try {
-            $client = new MethodsApi(new Client(), $this->getClientConfiguration($storeId));
-            $response = $client->getMethods();
-            $methods = $response->getMethods();
-            return is_array($methods) ? $methods : [];
+            // The library builds the request (host, auth headers), but we decode the response ourselves:
+            // pensopay-php's generated Methods model rejects accounts with more than 20 methods.
+            $httpClient = new Client();
+            $request = (new MethodsApi($httpClient, $this->getClientConfiguration($storeId)))->getMethodsRequest();
+            $body = json_decode((string)$httpClient->send($request)->getBody(), true, 512, JSON_THROW_ON_ERROR);
+            $methods = is_array($body) ? ($body['methods'] ?? []) : [];
+            return is_array($methods) ? array_values(array_filter($methods, 'is_string')) : [];
         } catch (Exception $e) {
             $this->logger->critical('Failed to fetch Pensopay account methods: ' . $e->getMessage());
             return null;
