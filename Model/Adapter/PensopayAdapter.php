@@ -23,6 +23,7 @@ use Pensopay\Client\Model\PaymentCreatePaymentRequest;
 use Pensopay\Client\Model\PaymentRefundPaymentRequest;
 use Pensopay\Gateway\Helper\Checkout as PensopayHelperCheckout;
 use Pensopay\Gateway\Helper\Data as PensopayHelperData;
+use Pensopay\Gateway\Model\AccountMethods;
 use Pensopay\Gateway\Model\Payment;
 use Pensopay\Gateway\Model\PaymentFactory;
 use Pensopay\Gateway\Model\Ui\Method\AnydayConfigProvider;
@@ -78,6 +79,8 @@ class PensopayAdapter
 
     protected EventManager $_eventManager;
 
+    protected AccountMethods $accountMethods;
+
 
     public function __construct(
         LoggerInterface          $logger,
@@ -91,7 +94,8 @@ class PensopayAdapter
         StoreManagerInterface    $storeManager,
         PensopayHelperData       $pensoHelper,
         EncryptorInterface       $encryptor,
-        EventManager             $eventManager
+        EventManager             $eventManager,
+        AccountMethods           $accountMethods
     )
     {
         $this->logger = $logger;
@@ -106,6 +110,7 @@ class PensopayAdapter
         $this->_pensoHelper = $pensoHelper;
         $this->_encryptor = $encryptor;
         $this->_eventManager = $eventManager;
+        $this->accountMethods = $accountMethods;
 
         $this->_client = new PaymentsApi(new Client(), $this->getClientConfiguration(null));
     }
@@ -227,7 +232,7 @@ class PensopayAdapter
                     $paymentData['methods'][] = 'googlepay';
                     break;
                 case SwishConfigProvider::CODE:
-                    $accountMethods = $this->_pensoHelper->getAccountMethodsCache($order->getStoreId());
+                    $accountMethods = $this->accountMethods->get($order->getStoreId());
                     $paymentData['methods'][] = (is_array($accountMethods) && in_array('stripe_swish', $accountMethods, true))
                         ? 'stripe_swish'
                         : 'swish';
@@ -245,7 +250,7 @@ class PensopayAdapter
                     $paymentData['methods'][] = 'paypal';
                     break;
                 case KlarnaConfigProvider::CODE:
-                    $paymentData['methods'][] = 'klarna';
+                    $paymentData['methods'][] = $this->accountMethods->getKlarnaApiMethod($order->getStoreId());
                     break;
                 case StripePaycoConfigProvider::CODE:
                     $paymentData['methods'][] = 'stripe_payco';
@@ -468,10 +473,13 @@ class PensopayAdapter
     public function fetchAccountMethods(?int $storeId = null): ?array
     {
         try {
-            $client = new MethodsApi(new Client(), $this->getClientConfiguration($storeId));
-            $response = $client->getMethods();
-            $methods = $response->getMethods();
-            return is_array($methods) ? $methods : [];
+            // The library builds the request (host, auth headers), but we decode the response ourselves:
+            // pensopay-php's generated Methods model rejects accounts with more than 20 methods.
+            $httpClient = new Client();
+            $request = (new MethodsApi($httpClient, $this->getClientConfiguration($storeId)))->getMethodsRequest();
+            $body = json_decode((string)$httpClient->send($request)->getBody(), true, 512, JSON_THROW_ON_ERROR);
+            $methods = is_array($body) ? ($body['methods'] ?? []) : [];
+            return is_array($methods) ? array_values(array_filter($methods, 'is_string')) : [];
         } catch (Exception $e) {
             $this->logger->critical('Failed to fetch Pensopay account methods: ' . $e->getMessage());
             return null;

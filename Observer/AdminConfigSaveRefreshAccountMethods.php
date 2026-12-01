@@ -2,6 +2,7 @@
 
 namespace Pensopay\Gateway\Observer;
 
+use Magento\Framework\App\Config\ReinitableConfigInterface;
 use Magento\Framework\App\RequestInterface;
 use Magento\Framework\Event\Observer;
 use Magento\Framework\Event\ObserverInterface;
@@ -18,7 +19,8 @@ class AdminConfigSaveRefreshAccountMethods implements ObserverInterface
         private StoreManagerInterface $storeManager,
         private PensopayHelperData    $pensoHelper,
         private PensopayAdapter       $adapter,
-        private MessageManager        $messageManager
+        private MessageManager        $messageManager,
+        private ReinitableConfigInterface $appConfig
     ) {
     }
 
@@ -56,6 +58,10 @@ class AdminConfigSaveRefreshAccountMethods implements ObserverInterface
 
         try {
             $this->pensoHelper->writeAccountMethodsCache($methods, $storeId, $websiteId);
+            // Magento re-initialises config *before* dispatching this event, and reading the API key above
+            // rebuilt the config cache with the old account methods. The writer only touches the database,
+            // so clear the config cache again or checkout keeps using the stale list until a cache flush.
+            $this->appConfig->reinit();
         } catch (Throwable $e) {
             $this->messageManager->addWarningMessage(
                 __('Pensopay account methods were fetched but could not be saved: %1', $e->getMessage())

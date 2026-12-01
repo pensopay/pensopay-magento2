@@ -221,7 +221,8 @@
                 <allowspecific>1</allowspecific>
                 <specificcountry>AU,AT,BE,CA,CZ,DK,FI,FR,GR,DE,IE,IT,NL,NZ,NO,PL,PT,RO,ES,SE,CH,GB,US</specificcountry>
                 <is_gateway>1</is_gateway>
-                <can_use_checkout>1</can_use_checkout>
+                <!-- Legacy: Klarna via Stripe is served by pensopay_gateway_klarna. Kept so existing orders still load. -->
+                <can_use_checkout>0</can_use_checkout>
                 <can_authorize>1</can_authorize>
                 <can_capture>1</can_capture>
                 <can_capture_partial>1</can_capture_partial>
@@ -315,8 +316,8 @@
                 <active>0</active>
                 <title>Klarna</title>
                 <model>PensopayGatewayKlarnaFacade</model>
-                <position>8</position>
-                <sort_order>130</sort_order>
+                <position>6</position>
+                <sort_order>90</sort_order>
                 <order_status>pending</order_status>
                 <payment_action>authorize</payment_action>
                 <shop_id></shop_id>
@@ -324,7 +325,9 @@
                 <show_in_category>1</show_in_category>
                 <show_in_cart>1</show_in_cart>
                 <show_in_checkout>1</show_in_checkout>
-                <allowspecific>0</allowspecific>
+                <allowspecific>1</allowspecific>
+                <!-- Union of direct Klarna and Klarna via Stripe markets; the per-integration check is in Observer\IsMethodAvailable -->
+                <specificcountry>AU,AT,BE,CA,CZ,DK,FI,FR,GR,DE,HU,IE,IT,MX,NL,NZ,NO,PL,PT,RO,SK,ES,SE,CH,GB,US</specificcountry>
                 <is_gateway>1</is_gateway>
                 <can_use_checkout>1</can_use_checkout>
                 <can_authorize>1</can_authorize>

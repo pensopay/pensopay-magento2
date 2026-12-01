@@ -6,6 +6,8 @@ use hisorange\BrowserDetect\Parser as Browser;
 use Magento\Framework\Event\Observer;
 use Magento\Framework\Event\ObserverInterface;
 use Pensopay\Gateway\Helper\Data as PensopayHelperData;
+use Pensopay\Gateway\Model\AccountMethods;
+use Pensopay\Gateway\Model\Ui\Method\KlarnaConfigProvider;
 use Pensopay\Gateway\Model\Ui\Method\StripeIdealConfigProvider;
 use Pensopay\Gateway\Model\Ui\Method\StripeKlarnaConfigProvider;
 use Pensopay\Gateway\Model\Ui\Method\GooglePayConfigProvider;
@@ -16,7 +18,7 @@ use Pensopay\Gateway\Model\Ui\Method\GooglePayConfigProvider;
 class IsMethodAvailable implements ObserverInterface
 {
     public function __construct(
-        private PensopayHelperData $pensoHelper
+        private AccountMethods $accountMethods
     ) {
     }
 
@@ -40,10 +42,19 @@ class IsMethodAvailable implements ObserverInterface
                 }
                 break;
             case StripeKlarnaConfigProvider::CODE:
-                if (!in_array($quote->getCurrency()->getQuoteCurrencyCode(),
-                    ['AUD', 'CAD', 'CHF', 'CZK', 'DKK', 'EUR', 'GBP', 'NOK', 'NZD', 'PLN', 'RON', 'SEK', 'USD'],
-                    true
-                )) {
+                // Legacy method: Klarna via Stripe is now served by KlarnaConfigProvider::CODE.
+                // Kept only so existing orders can still be captured/refunded/cancelled.
+                $result->setData('is_available', false);
+                return;
+            case KlarnaConfigProvider::CODE:
+                if ($quote === null) {
+                    break;
+                }
+                $klarnaMethod = $this->accountMethods->getKlarnaApiMethod($quote->getStoreId());
+                $currency = (string)$quote->getCurrency()->getQuoteCurrencyCode();
+                $billingAddress = $quote->getBillingAddress();
+                $country = $billingAddress ? (string)$billingAddress->getCountryId() : '';
+                if (!PensopayHelperData::isKlarnaMarketSupported($klarnaMethod, $currency, $country)) {
                     $result->setData('is_available', false);
                     return;
                 }
@@ -57,7 +68,7 @@ class IsMethodAvailable implements ObserverInterface
         }
 
         if (isset(PensopayHelperData::ACCOUNT_METHOD_API_IDS[$code])) {
-            $cache = $this->pensoHelper->getAccountMethodsCache($quote->getStoreId());
+            $cache = $this->accountMethods->get($quote->getStoreId());
             if (is_array($cache)) {
                 $apiIds = PensopayHelperData::ACCOUNT_METHOD_API_IDS[$code];
                 $found = false;
