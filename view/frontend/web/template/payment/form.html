@@ -8,6 +8,11 @@
             <span data-bind="text: getTitle()"></span>
         </label>
         <span class="payment-method-extra" data-bind="html: getPaymentMethodExtra()"></span>
+        <!-- ko if: getDisclaimer() -->
+        <div class="pensopay-payment-disclaimer" role="note">
+            <span data-bind="text: getDisclaimer()"></span>
+        </div>
+        <!-- /ko -->
     </div>
     <div class="payment-method-content">
         <!-- ko foreach: getRegion('messages') -->

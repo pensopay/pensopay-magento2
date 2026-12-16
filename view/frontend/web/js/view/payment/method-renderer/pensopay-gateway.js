@@ -43,6 +43,17 @@ define(
             },
             getPaymentMethodExtra: function () {
                 return $('.checkout-pensopaygw-logos').html();
+            },
+
+            /**
+             * Borrowing disclaimer from the method's checkout config (set for BNPL methods only).
+             *
+             * @return {String}
+             */
+            getDisclaimer: function () {
+                var config = window.checkoutConfig.payment[this.getCode()] || {};
+
+                return config.disclaimer || '';
             }
         });
     }
