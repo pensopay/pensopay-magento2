@@ -74,3 +74,6 @@
 "The max pixel height (without the px)","Maxhöjd i pixlar (utan px)"
 "%1 orders invoiced, captured and invoice email sent","%1 ordrar fakturerade, dragna och fakturamail skickat"
 "Order %1 was captured but the invoice email could not be sent: %2","Order %1 drogs men fakturamailen kunde inte skickas: %2"
+"Disclaimer","Ansvarsfriskrivning"
+"Shown below the payment method title in checkout. Required for buy now, pay later methods.","Visas under betalningsmetodens titel i kassan. Obligatoriskt för köp nu, betala senare-metoder."
+"Advarsel! Det koster penge at låne penge.","Varning! Det kostar pengar att låna pengar."

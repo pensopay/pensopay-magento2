@@ -1,0 +1,44 @@
+//
+//  pensopay Gateway – checkout styles
+//  _____________________________________________
+
+//
+//  Variables
+//  ---------------------------------------------
+
+@pensopay-disclaimer__color: #6b4400;
+@pensopay-disclaimer__background: #fff8e5;
+@pensopay-disclaimer__border-color: #e0a100;
+@pensopay-disclaimer__font-size: 1.3rem;
+@pensopay-disclaimer__indent: 2.4rem; // Lines the notice up with the label text, past the radio button
+
+//
+//  Common
+//  _____________________________________________
+
+& when (@media-common = true) {
+    .checkout-index-index {
+        .payment-method-title {
+            .pensopay-payment-disclaimer {
+                display: block;
+                box-sizing: border-box;
+                max-width: 100%;
+                margin: 0.8rem 0 0 @pensopay-disclaimer__indent;
+                padding: 0.6rem 1rem;
+                border-left: 3px solid @pensopay-disclaimer__border-color;
+                border-radius: 2px;
+                background: @pensopay-disclaimer__background;
+                color: @pensopay-disclaimer__color;
+                font-size: @pensopay-disclaimer__font-size;
+                font-weight: 600;
+                line-height: 1.4;
+
+                &:before {
+                    content: '\26A0';
+                    margin-right: 0.6rem;
+                    font-weight: normal;
+                }
+            }
+        }
+    }
+}
