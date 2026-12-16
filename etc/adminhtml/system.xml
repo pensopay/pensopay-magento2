@@ -115,6 +115,12 @@
                        showInStore="1">
                     <label>Title</label>
                 </field>
+                <field id="disclaimer" translate="label comment" type="textarea" sortOrder="25" showInDefault="1"
+                       showInWebsite="1" showInStore="1">
+                    <label>Disclaimer</label>
+                    <comment>Shown below the payment method title in checkout. Required for buy now, pay later methods.</comment>
+                    <validate>required-entry</validate>
+                </field>
                 <field id="shop_id" translate="label" type="text" sortOrder="20" showInDefault="1" showInWebsite="1"
                        showInStore="1">
                     <label>Shop ID</label>
@@ -203,6 +209,12 @@
                 <field id="title" translate="label" type="text" sortOrder="20" showInDefault="1" showInWebsite="1"
                        showInStore="1">
                     <label>Title</label>
+                </field>
+                <field id="disclaimer" translate="label comment" type="textarea" sortOrder="25" showInDefault="1"
+                       showInWebsite="1" showInStore="1">
+                    <label>Disclaimer</label>
+                    <comment>Shown below the payment method title in checkout. Required for buy now, pay later methods.</comment>
+                    <validate>required-entry</validate>
                 </field>
                 <field id="allowspecific" translate="label" type="allowspecific" sortOrder="70" showInDefault="1"
                        showInWebsite="1" showInStore="1">
@@ -516,6 +528,12 @@
                 <field id="title" translate="label" type="text" sortOrder="20" showInDefault="1" showInWebsite="1"
                        showInStore="1">
                     <label>Title</label>
+                </field>
+                <field id="disclaimer" translate="label comment" type="textarea" sortOrder="25" showInDefault="1"
+                       showInWebsite="1" showInStore="1">
+                    <label>Disclaimer</label>
+                    <comment>Shown below the payment method title in checkout. Required for buy now, pay later methods.</comment>
+                    <validate>required-entry</validate>
                 </field>
                 <field id="allowspecific" translate="label" type="allowspecific" sortOrder="70" showInDefault="1"
                        showInWebsite="1" showInStore="1">

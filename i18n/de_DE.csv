@@ -74,3 +74,6 @@
 "The max pixel height (without the px)","Die maximale Höhe in Pixeln (ohne px)"
 "%1 orders invoiced, captured and invoice email sent","%1 Bestellungen in Rechnung gestellt, erfasst und Rechnungs-E-Mail gesendet"
 "Order %1 was captured but the invoice email could not be sent: %2","Bestellung %1 wurde erfasst, aber die Rechnungs-E-Mail konnte nicht gesendet werden: %2"
+"Disclaimer","Hinweis"
+"Shown below the payment method title in checkout. Required for buy now, pay later methods.","Wird im Checkout unter dem Titel der Zahlungsmethode angezeigt. Erforderlich für „Jetzt kaufen, später bezahlen“-Zahlungsmethoden."
+"Advarsel! Det koster penge at låne penge.","Achtung! Geld zu leihen kostet Geld."

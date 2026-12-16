@@ -45,6 +45,7 @@
             <pensopay_gateway_viabill>
                 <active>0</active>
                 <title>ViaBill</title>
+                <disclaimer>Advarsel! Det koster penge at låne penge.</disclaimer>
                 <model>PensopayGatewayViabillFacade</model>
                 <position>1</position>
                 <sort_order>20</sort_order>
@@ -77,6 +78,7 @@
             <pensopay_gateway_anyday>
                 <active>0</active>
                 <title>Anyday</title>
+                <disclaimer>Advarsel! Det koster penge at låne penge.</disclaimer>
                 <model>PensopayGatewayAnydayFacade</model>
                 <position>2</position>
                 <sort_order>30</sort_order>
@@ -315,6 +317,7 @@
             <pensopay_gateway_klarna>
                 <active>0</active>
                 <title>Klarna</title>
+                <disclaimer>Advarsel! Det koster penge at låne penge.</disclaimer>
                 <model>PensopayGatewayKlarnaFacade</model>
                 <position>6</position>
                 <sort_order>90</sort_order>
